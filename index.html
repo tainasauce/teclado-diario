@@ -170,7 +170,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .panel h2{font-size:22px}.panel h3{font-size:15px;margin:20px 0 8px}
 .panel p{color:var(--mut);font-size:13px;line-height:1.5;margin:6px 0}
 .days{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.days button{padding:10px 0}
-.days .dn{background:var(--acc);border-color:var(--acc);color:#fff}.days .cur{box-shadow:0 0 0 2px var(--ink) inset}
+.days .dn{background:var(--acc);border-color:var(--acc);color:#fff}.days .atual{box-shadow:0 0 0 2px var(--ink) inset}
 .panel textarea{width:100%;height:70px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px;font-size:12px}
 .toast{position:absolute;left:50%;top:150px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none;z-index:30;font-size:15px}
 .t-neon .toast,.t-oceano .toast{color:#111}
@@ -229,6 +229,9 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div class="menu" id="menu"><div class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center"><h2>Menu</h2><button id="mClose">✕</button></div>
     <h3>Dias da trilha</h3><div class="days" id="days"></div>
+    <h3>Desfazer progresso</h3>
+    <p>Dias concluídos ficam coloridos acima. Escolha um dia e desmarque, ou zere tudo para recomeçar do Dia 1.</p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><button id="rsDay">Desmarcar o dia atual</button><button id="rsAll">Zerar todo o progresso</button></div>
     <h3>Duração da aula</h3><div class="row" id="lens" style="display:flex;gap:6px"><button data-l="30">30 min</button><button data-l="45">45 min</button><button data-l="60">60 min</button></div>
     <h3>Teclado MIDI</h3><p id="midiList">—</p><button id="midiRetry">Procurar de novo</button>
     <p>Funciona com qualquer teclado que o computador reconheça como MIDI (USB, Bluetooth pareado ou adaptador MIDI-USB), em qualquer canal.</p>
@@ -638,7 +641,13 @@ const setB=v=>{bpm=Math.max(40,Math.min(200,v));$('bpm').textContent=bpm;if(mInt
 $('bm').onclick=()=>setB(bpm-5);$('bp').onclick=()=>setB(bpm+5);$('mt').onclick=()=>mInt?mStop():mStart();
 
 /* ---------- menu ---------- */
-function days(){$('days').innerHTML=D.map((d,i)=>`<button class="${st.done[i]?'dn':''} ${i==st.day?'cur':''}" data-d="${i}" title="${esc(d.t)}">${i+1}</button>`).join('');
+function resetDay(i){delete st.done[i];delete st.checks[i];Object.keys(st.rev).forEach(k=>{if(k.split('-')[0]==String(i))delete st.rev[k]});save()}
+let rsArm=null;
+$('rsDay').onclick=()=>{const i=st.day;if(!st.done[i]&&!(st.checks[i]||[]).some(Boolean)){toast('O Dia '+(i+1)+' ainda não tem nada marcado');return}resetDay(i);loadDay(i);toast('Dia '+(i+1)+' desmarcado')};
+$('rsAll').onclick=()=>{const b=$('rsAll');if(!rsArm){b.textContent='Tem certeza? Clique de novo';b.classList.add('pri');rsArm=setTimeout(()=>{rsArm=null;b.textContent='Zerar todo o progresso';b.classList.remove('pri')},4000);return}
+ clearTimeout(rsArm);rsArm=null;b.textContent='Zerar todo o progresso';b.classList.remove('pri');
+ st.done={};st.checks={};st.rev={};st.stats={};st.play={};st.vids={};PG.laps=0;qOk=qN=0;save();loadDay(0);$('menu').classList.remove('on');toast('Progresso zerado. Bora recomeçar do Dia 1!')};
+function days(){$('days').innerHTML=D.map((d,i)=>`<button class="${st.done[i]?'dn':''} ${i==st.day?'atual':''}" data-d="${i}" title="${esc(d.t)}">${i+1}</button>`).join('');
  document.querySelectorAll('#days button').forEach(b=>b.onclick=()=>{loadDay(+b.dataset.d);$('menu').classList.remove('on')});
  document.querySelectorAll('#lens button').forEach(b=>b.classList.toggle('pri',+b.dataset.l==st.len))}
 document.querySelectorAll('#lens button').forEach(b=>b.onclick=()=>{st.len=+b.dataset.l;save();setBlock(bi);days()});
