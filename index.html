@@ -87,7 +87,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .vbar select{max-width:230px}.vbar .seg{display:flex;gap:2px}.vbar .sp{flex:1}
 .vbar button.on{background:var(--acc);border-color:var(--acc)}
 .t-dourado .vbar button.on,.t-oceano .vbar button.on{color:#111}
-.lesson{padding-top:62px!important}
+.lesson{padding-top:62px!important;background:var(--bg)!important;z-index:2}
+.vbar{z-index:5!important}
 .side{position:absolute;left:1240px;top:212px;width:320px;display:flex;flex-direction:column;gap:10px}
 .side h4{font-size:13px;color:var(--mut);font-weight:600;margin-top:2px}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -135,6 +136,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .vi div{flex:1;min-width:0}.vi b{display:block;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .vi small{font-size:12px;color:var(--mut)}.vi button{padding:6px 10px;font-size:12px;flex:none}
 .vn{font-size:12px;color:var(--mut)}
+.mid iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.vbar .seg#vChips button{min-width:30px;padding:6px 8px}
 .lesson .lv{margin-top:14px}.lesson .lv a{color:var(--acc)}
 /* acordes */
 .chords{position:absolute;left:210px;top:600px;width:1180px;height:132px;display:grid;grid-template-columns:1fr 330px 1fr;align-items:center;gap:24px;padding:0 28px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
@@ -202,14 +205,15 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div class="steps" id="steps"></div>
   <div class="mid empty" id="mid">
     <video id="vid" controls hidden></video>
-    <div class="drop" id="drop"><div class="vh"><b>Aulas de hoje</b><span>Do seu Drive. Com a pasta dos cursos escolhida em <b>Pasta</b>, tocam direto aqui.</span></div><div class="vl" id="vl"></div><div id="vName" class="vn"></div></div>
+    <iframe id="dv" hidden allow="autoplay; fullscreen" allowfullscreen title="Aula do Drive"></iframe>
+    <div class="drop" id="drop"><div class="vh"><b>Aulas de hoje</b><span>Tocam aqui mesmo, direto do seu Drive. Se baixar os cursos e escolher a <b>Pasta</b>, tocam do PC com velocidade e repetição de trecho.</span></div><div class="vl" id="vl"></div><div id="vName" class="vn"></div></div>
     <div class="lesson" id="lesson" hidden></div>
     <div class="vbar" id="vbar">
       <div class="seg"><button id="vShow" class="on">Vídeo</button><button id="lShow">Aula</button></div>
-      <button id="vLst">Aulas do dia</button><button id="vOpen">Abrir</button><button id="vDir">Pasta</button>
+      <button id="vLst">Aulas do dia</button><div class="seg" id="vChips"></div><button id="vExt" title="Abrir esta aula no Drive em outra janela" hidden>↗</button><button id="vOpen">Abrir</button><button id="vDir">Pasta</button>
       <span class="sp"></span>
       <div class="seg" id="speeds"><button data-s=".5">0.5×</button><button data-s=".75">0.75×</button><button data-s="1" class="on">1×</button></div>
-      <div class="seg" title="Repetir trecho"><button id="la">A</button><button id="lb">B</button><button id="lc" aria-label="Limpar trecho">✕</button></div>
+      <div class="seg" id="abSeg" title="Repetir trecho"><button id="la">A</button><button id="lb">B</button><button id="lc" aria-label="Limpar trecho">✕</button></div>
     </div>
     <input type="file" id="vFile" accept="video/*" hidden>
   </div>
@@ -438,9 +442,14 @@ setInterval(()=>{const n=performance.now(),dt=(n-lastT)/1000;lastT=n;
 
 /* ---------- vídeo ---------- */
 const V=$('vid');let loopA=null,loopB=null,dirH=null;
-function showVideo(on){mid.classList.toggle('les',!on);mid.classList.toggle('empty',V.hidden);$('lesson').hidden=on;$('drop').hidden=!on||!V.hidden;$('vShow').classList.toggle('on',on);$('lShow').classList.toggle('on',!on)}
-function playFile(f){V.src=URL.createObjectURL(f);V.hidden=false;$('drop').hidden=true;mid.classList.remove('empty');st.vids[st.day]=f.name;save();$('vName').textContent='▶ '+f.name;loopA=loopB=null;showVideo(true);const s=document.querySelector('#speeds .on');V.playbackRate=+(s?s.dataset.s:1)}
-$('vShow').onclick=()=>showVideo(true);$('vLst').onclick=()=>{V.pause();V.hidden=true;mid.classList.add('empty');showVideo(true);renderVids()};$('lShow').onclick=()=>showVideo(false);
+function showVideo(on){const DV=$('dv'),none=V.hidden&&DV.hidden;mid.classList.toggle('les',!on);mid.classList.toggle('empty',none);$('lesson').hidden=on;$('drop').hidden=!on||!none;$('vShow').classList.toggle('on',on);$('lShow').classList.toggle('on',!on)}
+function stopDrive(){const DV=$('dv');DV.hidden=true;DV.removeAttribute('src');$('vExt').hidden=true;$('speeds').hidden=$('abSeg').hidden=false}
+let curV=-1;
+function chips(){const l=VIDS[st.day]||[];$('vChips').innerHTML=l.length>1?l.map((v,i)=>`<button data-c="${i}" class="${i==curV?'on':''}" title="${esc(v[1])}">${i+1}</button>`).join(''):'';$('vChips').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>playIdx(+b.dataset.c,true))}
+function playDrive(i){const v=VIDS[st.day][i];V.pause();V.hidden=true;V.removeAttribute('src');const DV=$('dv');DV.src='https://drive.google.com/file/d/'+v[2]+'/preview';DV.hidden=false;$('vExt').hidden=false;$('speeds').hidden=$('abSeg').hidden=true;$('vName').textContent='▶ '+v[1];curV=i;chips();showVideo(true)}
+async function playIdx(i,go){const v=(VIDS[st.day]||[])[i];if(!v)return;const f=findLocal(v[1]);if(f){playFile(await f.h.getFile());curV=i;chips();if(go)V.play().catch(()=>{});else V.pause()}else playDrive(i)}
+function playFile(f){stopDrive();V.src=URL.createObjectURL(f);V.hidden=false;$('drop').hidden=true;mid.classList.remove('empty');st.vids[st.day]=f.name;save();$('vName').textContent='▶ '+f.name;loopA=loopB=null;showVideo(true);const s=document.querySelector('#speeds .on');V.playbackRate=+(s?s.dataset.s:1)}
+$('vShow').onclick=()=>showVideo(true);$('vLst').onclick=()=>{V.pause();V.hidden=true;stopDrive();mid.classList.add('empty');showVideo(true);renderVids()};$('lShow').onclick=()=>showVideo(false);
 $('vOpen').onclick=()=>$('vFile').click();$('vFile').onchange=e=>{if(e.target.files[0])playFile(e.target.files[0])};
 const mid=$('mid');mid.ondragover=e=>{e.preventDefault();mid.classList.add('over')};mid.ondragleave=()=>mid.classList.remove('over');
 mid.ondrop=e=>{e.preventDefault();mid.classList.remove('over');const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('video'));if(f)playFile(f)};
@@ -458,14 +467,15 @@ async function walk(d,depth){for await(const [n,h] of d.entries()){if(h.kind=='f
 async function listDir(){FILES=[];await walk(dirH,0);$('vDir').textContent='Pasta ✓';renderVids()}
 const findLocal=t=>{const k=norm(t);return FILES.find(f=>f.k==k)||FILES.find(f=>f.k.startsWith(k))||FILES.find(f=>f.k.includes(k))};
 function renderVids(){const list=VIDS[st.day]||[];
- $('vl').innerHTML=list.length?list.map((v,i)=>{const f=findLocal(v[1]);return `<div class="vi ${f?'loc':''}"><span class="ic">${f?'▶':'☁'}</span><div><b title="${esc(v[1])}">${esc(v[3]&&v[1].length<30?v[3]:v[1].replace(/_/g,' '))}</b><small>${CUR[v[0]]}${v[3]&&v[1].length>=30?' · '+esc(v[3]):''}${f?' · no seu PC':''}</small></div>${f?`<button class="pri" data-pl="${i}">Tocar</button>`:''}<button data-dr="${i}">${f?'Drive':'Abrir no Drive'}</button></div>`}).join(''):'<div class="vn">Nenhuma aula ligada a este dia.</div>';
- $('vl').querySelectorAll('[data-pl]').forEach(b=>b.onclick=async()=>{const f=findLocal(list[+b.dataset.pl][1]);if(f)playFile(await f.h.getFile())});
+ $('vl').innerHTML=list.length?list.map((v,i)=>{const f=findLocal(v[1]);return `<div class="vi ${f?'loc':''}"><span class="ic">${f?'▶':'☁'}</span><div><b title="${esc(v[1])}">${esc(v[3]&&v[1].length<30?v[3]:v[1].replace(/_/g,' '))}</b><small>${CUR[v[0]]}${v[3]&&v[1].length>=30?' · '+esc(v[3]):''}${f?' · no seu PC':''}</small></div><button class="pri" data-pl="${i}">▶ Assistir</button><button data-dr="${i}" title="Abrir no Drive em outra janela">↗</button></div>`}).join(''):'<div class="vn">Nenhuma aula ligada a este dia.</div>';
+ $('vl').querySelectorAll('[data-pl]').forEach(b=>b.onclick=()=>playIdx(+b.dataset.pl,true));
  $('vl').querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>window.open('https://drive.google.com/file/d/'+list[+b.dataset.dr][2]+'/view','_blank'));
  const lv=$('lesson').querySelector('.lv');if(lv)lv.innerHTML='<b>Aulas em vídeo de hoje:</b><br>'+list.map(v=>`<a href="https://drive.google.com/file/d/${v[2]}/view" target="_blank" rel="noopener">${esc(v[1].replace(/_/g,' '))}</a> <small style="color:var(--mut)">(${CUR[v[0]]})</small>`).join('<br>')}
+$('vExt').onclick=()=>{const v=(VIDS[st.day]||[])[curV];if(v)window.open('https://drive.google.com/file/d/'+v[2]+'/view','_blank')};
 $('vDir').onclick=async()=>{try{if(dirH&&await dirH.requestPermission({mode:'read'})=='granted'){await listDir();toast(FILES.length+' vídeos encontrados');return}if(!window.showDirectoryPicker)return toast('Seu navegador não abre pastas. Use Abrir arquivo.');dirH=await showDirectoryPicker({mode:'read'});await idbSet(dirH);await listDir();toast(FILES.length+' vídeos encontrados. Pasta lembrada!')}catch(e){}};
 async function loadSavedVideo(){V.removeAttribute('src');V.hidden=true;$('drop').hidden=false;const n=st.vids[st.day];$('vName').textContent=n?'Último vídeo usado neste dia: '+n:'';
  if(!dirH)dirH=await idbGet();if(dirH){try{if(await dirH.queryPermission({mode:'read'})=='granted'){if(!FILES.length)await walk(dirH,0);$('vDir').textContent='Pasta ✓'}else $('vDir').textContent='Abrir pasta'}catch(e){}}
- renderVids();showVideo(true)}
+ renderVids();stopDrive();curV=-1;chips();if((VIDS[st.day]||[]).length)await playIdx(0,false);showVideo(true)}
 
 /* ---------- áudio ---------- */
 let AC;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC}
