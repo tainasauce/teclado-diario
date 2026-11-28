@@ -510,7 +510,7 @@ let MA=null;
 function midiMsg(e){const d=e.data;if(!d||!d.length)return;const s=d[0];if(s>=0xF0)return;const ty=s&0xF0;
  if(ty==0x90&&d[2]>0)noteOn(d[1],d[2],e.timeStamp);else if(ty==0x80||(ty==0x90&&d[2]==0))noteOff(d[1]);
  else if(ty==0xB0){if(d[1]==64)pedalSet(d[2]>=64);if(d[1]==120||d[1]==123){held.clear();pedalSet(false);update()}}}
-function midiScan(){if(!MA)return;const names=[];MA.inputs.forEach(i=>{i.onmidimessage=midiMsg;if(i.state=='connected')names.push(i.name||'Teclado MIDI')});
+function midiScan(){if(!MA)return;const names=[];MA.inputs.forEach(i=>{i.onmidimessage=midiMsg;if(i.state=='connected'&&!/through/i.test(i.name||''))names.push(i.name||'Teclado MIDI')});
  $('midi').classList.toggle('on',names.length>0);$('midiTxt').textContent=names.length?names.join(', ')+' conectado':'Conecte o teclado (USB): ele aparece sozinho';$('midiList').textContent=names.length?'Conectados: '+names.join(', '):'Nenhum dispositivo MIDI conectado.'}
 function midiInit(){if(!navigator.requestMIDIAccess){$('midiTxt').textContent='Abra no Chrome ou Edge para usar o teclado MIDI';return}
  navigator.requestMIDIAccess({sysex:false}).then(a=>{MA=a;a.onstatechange=midiScan;midiScan()}).catch(()=>{$('midiTxt').textContent='MIDI bloqueado: permita no cadeado da barra de endereço'})}
