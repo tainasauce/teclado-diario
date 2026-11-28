@@ -125,6 +125,17 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .splash{position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:var(--bg)}
 .splash .sc{text-align:center;max-width:900px}.splash h1{font-size:56px;margin:12px 0 28px;line-height:1.1}
 .splash button{font-size:20px;padding:16px 34px;border-radius:16px}.splash p{color:var(--mut);margin-top:16px;font-size:14px}
+.drop{display:flex!important;flex-direction:column;justify-content:center;align-items:stretch;padding:58px 40px 22px!important;gap:12px!important;text-align:left!important}
+.drop[hidden]{display:none!important}
+.drop .vh b{display:block;font-size:22px;color:var(--ink)}.drop .vh span{font-size:13px}.drop .vh span b{display:inline;font-size:13px}
+.vl{display:flex;flex-direction:column;gap:8px;overflow:auto;max-height:260px}
+.vi{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--line);background:var(--panel)}
+.vi .ic{width:38px;height:38px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--soft);color:var(--acc);font-size:15px}
+.vi.loc .ic{background:var(--acc);color:#fff}
+.vi div{flex:1;min-width:0}.vi b{display:block;font-size:15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vi small{font-size:12px;color:var(--mut)}.vi button{padding:6px 10px;font-size:12px;flex:none}
+.vn{font-size:12px;color:var(--mut)}
+.lesson .lv{margin-top:14px}.lesson .lv a{color:var(--acc)}
 /* acordes */
 .chords{position:absolute;left:210px;top:600px;width:1180px;height:132px;display:grid;grid-template-columns:1fr 330px 1fr;align-items:center;gap:24px;padding:0 28px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
 .t-neon .chords,.t-oceano .chords,.t-neon .steps button,.t-oceano .steps button{backdrop-filter:blur(14px)}
@@ -191,11 +202,11 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   <div class="steps" id="steps"></div>
   <div class="mid empty" id="mid">
     <video id="vid" controls hidden></video>
-    <div class="drop" id="drop"><div class="play"></div><div><b>Arraste o vídeo da aula aqui</b><br>ou use Abrir / Pasta no topo deste quadro<div id="vName" style="margin-top:8px"></div></div></div>
+    <div class="drop" id="drop"><div class="vh"><b>Aulas de hoje</b><span>Do seu Drive. Com a pasta dos cursos escolhida em <b>Pasta</b>, tocam direto aqui.</span></div><div class="vl" id="vl"></div><div id="vName" class="vn"></div></div>
     <div class="lesson" id="lesson" hidden></div>
     <div class="vbar" id="vbar">
       <div class="seg"><button id="vShow" class="on">Vídeo</button><button id="lShow">Aula</button></div>
-      <button id="vOpen">Abrir</button><button id="vDir">Pasta</button><select id="vList" hidden aria-label="Vídeos da pasta"></select>
+      <button id="vLst">Aulas do dia</button><button id="vOpen">Abrir</button><button id="vDir">Pasta</button>
       <span class="sp"></span>
       <div class="seg" id="speeds"><button data-s=".5">0.5×</button><button data-s=".75">0.75×</button><button data-s="1" class="on">1×</button></div>
       <div class="seg" title="Repetir trecho"><button id="la">A</button><button id="lb">B</button><button id="lc" aria-label="Limpar trecho">✕</button></div>
@@ -345,6 +356,8 @@ function chord(t,type){const r=pT(t),c=CH[type][1];let base=r.pc;const mx=Math.m
 function scale(t,n){const r=pT(t),s=scaleSteps(n);return{offs:[...s.map(x=>r.pc+x[0]),r.pc+12],notes:[...s.map(x=>nm(r.l+x[1],(r.pc+x[0])%12)),nm(r.l,r.pc)]}}
 
 
+const CUR={chh:'Campo Harmônico Hackeado',ws:'Teclado Online · Wiliam Silva',fs:'Formação Soldado',ns:'Neo Soul · Leandro Cerqueira'};
+const VIDS=[[["chh", "3 - Sistema de numeros", "1FA4z-V0Yi8NCVt-Yk7gP57W95tmA7x9J"], ["ws", "Aula 2 - Acordes da Tonalidade de Dó Maior com as Duas mãos", "1apBiyQIm8CYQG9cZpXdj3j_HkmidjqPq"]], [["fs", "#01 Escalas", "1ltM-Nr_Uxaq1qqrsvKD0XTOEoymqpn3p"], ["ws", "Aula 27 - Escala Maior", "1TeYhXxvj55itQ6vX1LmmLOgdvFgjKPMl"]], [["ws", "Aula ao vivo - As 10 progressões mais usadas", "1dUEeqUsiV4cvTjsb8UNzC5yr9L1qNyrP"], ["fs", "#06 Transposição, Modulação e Progressões Populares", "1gbugv3-WZDXqUvWs8NixDgzQ9y4KlbUs"]], [["fs", "#11 Posição e Inversão de Acordes", "11BvrexPxA--LgnvvsMA3xFIFOyLSJLrz"], ["ws", "Aula 18 - Acordes invertidos", "1n9iSfHT8XrUc0juNeh_vc6w6SvbPUBnl"], ["chh", "5 - Voice Leading", "1jD3-DeVExQc-trOLqobUJ5olHTjIlMxY"]], [["fs", "#04 Andamento, Pulsação e Tipos de Compasso", "1FRIPo2b9uQ7DxdGvpTQAn0ObxHILW6Tt"], ["ws", "Aula 13 - Tonalidade de Fá Maior", "1VQXIny4sgocgDaEmvR3Z-rlwMH3-W2Bm"], ["ws", "Aula 7 - Tonalidade de Ré Maior", "1m0randmeT8xJW_W5euqLpqqoldJLsvNt"]], [["ws", "Aula ao Vivo - Como Transpor uma Musica", "1gIOF1HZ5u87YhGQr-CLmkKrF-QAPbwQS"], ["fs", "Grande é o Senhor (Adhemar de Campos) - Analise Harmônica", "1B15Lnj3dKmSlh6PAYAU-WibEarfWoLgZ"]], [["fs", "#05 Progressões de Acordes", "1wvQHJsjcEXxDhltUxhoqNzShK6RjP0xY"]], [["fs", "#04 Tetracorde e Ciclo de quinta", "1NuFeZrmqqtPJ0d4jAODWn5OzXQ-qZiNn"], ["fs", "#05 Ciclo de quinta descendente", "18zxLAGUtp7SHi2vLqzWLwbyY_UCPAFvW"], ["ws", "Aula 26 - Ciclo de quartas com acordes maiores e menores", "1GX39Kf4r9SotpetLIcBBDeU6o278N0cZ"]], [["fs", "#10 Relativos e Anti Relativos", "19YVKm4RRjQ9qcgRIphuIYoQNuYetFnu3"], ["ns", "01-Relativos", "1S0jXYlu363Nsge1fguFvsytgsji-lr7r"]], [["fs", "#03 Divisões básicas do tempo", "1_7_6k9L1wiNMtzCeDQLU5wJCfUXzRQoU"], ["ws", "Aula 31 - Levada de Rock", "1N4m6DNcvW3q2FYb1TMxPhOm9eir_1MmS"]], [["fs", "#16 Compasso Composto (Parte 2)", "12E-Dzc8VYhFFecsMsJ7famK_bq5Uyn9R", "Veja antes a Parte 1, na mesma pasta (06 - Teoria 02)"]], [["fs", "#08 Tom Menor", "1gBisff4hKzIxOL4DmDLhtzlCKpGniiLs"], ["ws", "Aula 37 - Arpejo menor", "1mIAa2sm9uFI1xgS1wXRNwEx063qN_Gdh"]], [["chh", "8 - 251 Definitivo", "1FJOnbOIdp13JTUzYkxMsN8o9mlxoF0Ls"], ["ws", "Aula 74 - Segundo cadêncial -251", "1rikeYHIf68OSelkzjW4tHFhPzUHOR5jy"]], [["fs", "#08 Caminhos do Campo Harmônico (Parte 1)", "1APwJTak72FgoyyDQC4VQYL4wBBK7ChrE"], ["fs", "#09 Visão Ampliada do Campo Harmônico", "1TePmvuttJCk0HSS-n7K5j4VG0PI87KTq"]], [["fs", "#11 Acordes com Sétimas", "1A37XJwkz5Iry6jtsJZ_G6sabv2q48wca"], ["fs", "#12 Campo Harmônico em Tétrades", "1DO8ieY6z3jrPq3jdcYfvjiueTc3n7Ew8"], ["ws", "Aula 53 - Campo harmônico de C7M", "1gRNyy-_NcvCJCbIQPR_XVEux8N-kM40U"]], [["ws", "Aula ao vivo - Abertura de acordes - Voicings", "1jWiHwXqUReZgVjXD_aSb9l88454KPw6c"], ["ns", "01-Abertura_numero_01", "1ge3wjTjfW-XOMm4QkeVNlKDE6zxI4heE"]], [["ns", "03-Abertura_acordes_maiores_jazz_01", "1xuqm2FOMFC3U0arIBL88F0kYI97qrbkH"], ["chh", "7 - Voice Leading 3", "115qheLxvQYeIi88IO_bm0ja8kEhIrw1T"]], [["chh", "10 - Movimento Padrão de Blues", "1U99p_07jFmv4N83TgfQOxygigsZwTh-i"], ["ws", "Aula Adicional - Hit The Road Jack (Ray Charles)", "1nJ_6fA7KPyw4H1ukLnGrAx2OcuMg6cE2"]], [["ws", "Aula 86 - Lick 1 - Dominante ascendente", "1ZqBm9gtspl3djUxUpz50Iq05eulrmUxX"], ["ws", "Aula 35 - Escala Cromática", "18Fk9Yt6eIE0DA-UL3m2g4wCX64XRq2Sx"]], [["ws", "Aula 73 - Dominante secundário", "19yMBhB38ahRFLmavcBqVf2w7WTv0oS1_"], ["chh", "13 - Dominante secundario 54 55", "1Ae6tRT-IYyfOSDrgDOQxzOI7atX2BGyO"]], [["ws", "Aula ao Vivo - Sétimas e outras Tensões", "1ZuA39vMqdDDhE3kW4xJ_RLR-cGhD04z_"]], [["ns", "01-Aula_NUMERO_01_(_Intro", "1XLdeg5rkdxSvjSWVTp3wjrQvX2WB2FuV", "Intro: acordes 5 sobre 1"], ["ns", "02-Aula_NUMERO_02_(_Como_exercitar", "1J4oOQDMerO-fpY4Y2AHSdd0o0S4bSexm", "Como exercitar o 5 sobre 1"]], [["ns", "02-Abertura_dominante_jazz", "19if9lGUM_os4rV1kgHADkswSj4TRyka6"], ["ns", "08-Abertura_numero_07_Clusters", "1Forgcwi_u0FV7zpbLb7xcXvkAuspBL_v"]], [["ws", "Aula 47 - Notas de passagem", "1giN47JxkeCRqDzE7ShUaA1o9Omsl7fs1"], ["chh", "14 - Cromatico ascendente", "1wbN1FhIFJXG1M6765T2LNV4kpgoQsOhF"], ["fs", "#10 Aumentados e Diminutos", "1KG-Q2sQNko48Q9Pw8-NLAXCILN35RQ-h"]], [["ws", "Aula 75 - Trítono e SubV", "1L7SShnx75JeIc-GdRJH1LnBgF1HhiIc4"], ["ns", "01-TRITONO_SUB_5", "1KyV7DaIkuKAVsSlwe6K5VHWN3N60yAkc"]], [["chh", "15 - Acorde Quartal", "122qMyqJ2KWV7-aMBgMZK08mzMEX0lV5a"], ["ns", "09-Abertura_numero_08_Acordes_quartais", "19FAZL3lxOp9zsETWeAklYiyQ1kuTUcDs"]], [["ws", "Aula 28 - Levada de forró", "1kSiE-lbngqaXitNriAonPw2p95FlDfOz"], ["ws", "Aula 32 - Levada de Bossa nova e Samba", "1C8q0wQYqetosYB1NfQolQ3oA1MVX2VSt"]], [["fs", "#11 Renova-me (Reharmonização)", "1N8OQ3ZhiZ3QRmKfrINbA2YuS36OyWXTZ"], ["fs", "#07 Reharmonização", "1noakHyoThwMQZaHemh1sDjbnjpJ6jfPs"], ["fs", "#10 Alvo Mais que a Neve (Reharmonizando) Parte 1", "1Zj4p_t-v-C7oOoT3wcnzT-14p0YX8nXK"]], [["chh", "18 - Como treinar nos 12 Tons", "1PaYZNOIgrDZL5ljbUhseZnoNuTPI8b25"], ["ws", "Entendendo a Aplicação", "1myldeg2-jyAWcHWH75mr2ujDdIv1ZWqd", "Bônus: Movimentos avançados de 2 5 1"], ["ws", "Movimento Harmônico 1", "1g5aOZgiaSNgYcS9Tsp6i1TEnbXwgtYHP", "Bônus 2 5 1: use também o Play-Back Jazz"]], [["fs", "Agnus Dei (Michael W. Smith) _ Análise", "1y-YOeJzm9VNiqYip3embxYBRZVfB8b62"], ["fs", "Agnus Dei (Michael W. Smith) _ Tutorial Parte 1", "10d7aiDBlucOF3nFWa2zBmmNozuiFD0nm"]]];
 const $=id=>document.getElementById(id);const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());const today=()=>iso(new Date());
 const addD=(s,n)=>{const d=new Date(s+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
@@ -391,7 +404,7 @@ function headline(){const x=X(),h=$('head');let t='',btn='';
  $('eye').textContent=`Dia ${st.day+1} de 30 · ${WEEKS[x.w]} · ${x.t} · bloco ${bi+1} de 5`}
 function steps(){$('steps').innerHTML=BL.map((b,i)=>`<button data-b="${i}" class="${i==bi?'on':i<bi?'dn':''}">${b[0]}<em>${i<bi?'✓':mins(i)}</em></button>`).join('');$('steps').insertAdjacentHTML('beforeend',`<button id="nx" class="done">✓ Concluído <small>${bi<4?'→ '+BL[bi+1][0]:'→ fechar o dia'}</small></button>`);
  document.querySelectorAll('#steps [data-b]').forEach(b=>b.onclick=()=>setBlock(+b.dataset.b));$('nx').onclick=()=>{if(bi<4)setBlock(bi+1);else finish()}}
-function lesson(){const x=X(),c=st.checks[st.day]||[];$('lesson').innerHTML=`<h3>${x.t}</h3><p>${x.teo}</p><ul>${x.pr.map((p,k)=>`<li><input type="checkbox" id="lp${k}" data-k="${k}" ${c[k]?'checked':''}><label for="lp${k}">${p}</label></li>`).join('')}</ul><div class="des"><b>Desafio:</b> ${x.des}</div><p style="margin-top:10px;color:var(--mut)">Aquecimento: ${x.aq}</p>`;
+function lesson(){const x=X(),c=st.checks[st.day]||[];$('lesson').innerHTML=`<h3>${x.t}</h3><p>${x.teo}</p><ul>${x.pr.map((p,k)=>`<li><input type="checkbox" id="lp${k}" data-k="${k}" ${c[k]?'checked':''}><label for="lp${k}">${p}</label></li>`).join('')}</ul><div class="des"><b>Desafio:</b> ${x.des}</div><div class="lv"></div><p style="margin-top:10px;color:var(--mut)">Aquecimento: ${x.aq}</p>`;
  $('lesson').querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{(st.checks[st.day]=st.checks[st.day]||[])[i.dataset.k]=i.checked;save();headline()})}
 function finish(){if(!st.done[st.day]){st.done[st.day]=today();save();toast('Dia '+(st.day+1)+' concluído! Ele volta como revisão em 1, 3 e 7 dias.');flash()}if(st.day<29)loadDay(st.day+1)}
 const fmt=s=>{s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return h?h+':'+pad(m)+':'+pad(x):pad(m)+':'+pad(x)};
@@ -427,7 +440,7 @@ setInterval(()=>{const n=performance.now(),dt=(n-lastT)/1000;lastT=n;
 const V=$('vid');let loopA=null,loopB=null,dirH=null;
 function showVideo(on){mid.classList.toggle('les',!on);mid.classList.toggle('empty',V.hidden);$('lesson').hidden=on;$('drop').hidden=!on||!V.hidden;$('vShow').classList.toggle('on',on);$('lShow').classList.toggle('on',!on)}
 function playFile(f){V.src=URL.createObjectURL(f);V.hidden=false;$('drop').hidden=true;mid.classList.remove('empty');st.vids[st.day]=f.name;save();$('vName').textContent='▶ '+f.name;loopA=loopB=null;showVideo(true);const s=document.querySelector('#speeds .on');V.playbackRate=+(s?s.dataset.s:1)}
-$('vShow').onclick=()=>showVideo(true);$('lShow').onclick=()=>showVideo(false);
+$('vShow').onclick=()=>showVideo(true);$('vLst').onclick=()=>{V.pause();V.hidden=true;mid.classList.add('empty');showVideo(true);renderVids()};$('lShow').onclick=()=>showVideo(false);
 $('vOpen').onclick=()=>$('vFile').click();$('vFile').onchange=e=>{if(e.target.files[0])playFile(e.target.files[0])};
 const mid=$('mid');mid.ondragover=e=>{e.preventDefault();mid.classList.add('over')};mid.ondragleave=()=>mid.classList.remove('over');
 mid.ondrop=e=>{e.preventDefault();mid.classList.remove('over');const f=[...e.dataTransfer.files].find(f=>f.type.startsWith('video'));if(f)playFile(f)};
@@ -438,13 +451,21 @@ $('lc').onclick=()=>{loopA=loopB=null;toast('Repetição desligada')};V.ontimeup
 const idb=()=>new Promise((res,rej)=>{const r=indexedDB.open('teclado-diario',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>res(r.result);r.onerror=rej});
 const idbSet=async v=>{try{const db=await idb();db.transaction('h','readwrite').objectStore('h').put(v,'dir')}catch(e){}};
 const idbGet=async()=>{try{const db=await idb();return await new Promise(r=>{const q=db.transaction('h').objectStore('h').get('dir');q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}};
-async function listDir(){const items=[];for await(const [n,h] of dirH.entries())if(h.kind=='file'&&/\.(mp4|webm|mov|m4v|mkv|ogg)$/i.test(n))items.push(n);items.sort((a,b)=>a.localeCompare(b,'pt',{numeric:true}));
- $('vList').innerHTML='<option value="">Escolha o vídeo da aula…</option>'+items.map(n=>`<option ${st.vids[st.day]==n?'selected':''}>${esc(n)}</option>`).join('');$('vList').hidden=false}
-$('vDir').onclick=async()=>{try{if(dirH&&await dirH.requestPermission({mode:'read'})=='granted'){await listDir();return}if(!window.showDirectoryPicker)return toast('Seu navegador não abre pastas. Use Abrir arquivo.');dirH=await showDirectoryPicker({mode:'read'});await idbSet(dirH);await listDir();toast('Pasta lembrada para as próximas aulas')}catch(e){}};
-$('vList').onchange=async e=>{if(!e.target.value||!dirH)return;const f=await (await dirH.getFileHandle(e.target.value)).getFile();playFile(f)};
-async function loadSavedVideo(){V.removeAttribute('src');V.hidden=true;$('drop').hidden=false;const n=st.vids[st.day];$('vName').textContent=n?'Último vídeo deste dia: '+n:'';
- if(!dirH)dirH=await idbGet();if(dirH){$('vDir').textContent='Abrir pasta';try{if(await dirH.queryPermission({mode:'read'})=='granted'){await listDir();if(n){try{playFile(await (await dirH.getFileHandle(n)).getFile());V.pause()}catch(e){}}}}catch(e){}}
- showVideo(!V.hidden||!!n)}
+/* índice recursivo da pasta de cursos + aulas do dia */
+const norm=x=>x.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\.(mp4|mkv|mov|webm|m4v|ogg)$/,'').replace(/[_\s]+/g,' ').trim();
+let FILES=[];
+async function walk(d,depth){for await(const [n,h] of d.entries()){if(h.kind=='file'&&/\.(mp4|webm|mov|m4v|mkv|ogg)$/i.test(n))FILES.push({n,k:norm(n),h});else if(h.kind=='directory'&&depth<5)await walk(h,depth+1)}}
+async function listDir(){FILES=[];await walk(dirH,0);$('vDir').textContent='Pasta ✓';renderVids()}
+const findLocal=t=>{const k=norm(t);return FILES.find(f=>f.k==k)||FILES.find(f=>f.k.startsWith(k))||FILES.find(f=>f.k.includes(k))};
+function renderVids(){const list=VIDS[st.day]||[];
+ $('vl').innerHTML=list.length?list.map((v,i)=>{const f=findLocal(v[1]);return `<div class="vi ${f?'loc':''}"><span class="ic">${f?'▶':'☁'}</span><div><b title="${esc(v[1])}">${esc(v[3]&&v[1].length<30?v[3]:v[1].replace(/_/g,' '))}</b><small>${CUR[v[0]]}${v[3]&&v[1].length>=30?' · '+esc(v[3]):''}${f?' · no seu PC':''}</small></div>${f?`<button class="pri" data-pl="${i}">Tocar</button>`:''}<button data-dr="${i}">${f?'Drive':'Abrir no Drive'}</button></div>`}).join(''):'<div class="vn">Nenhuma aula ligada a este dia.</div>';
+ $('vl').querySelectorAll('[data-pl]').forEach(b=>b.onclick=async()=>{const f=findLocal(list[+b.dataset.pl][1]);if(f)playFile(await f.h.getFile())});
+ $('vl').querySelectorAll('[data-dr]').forEach(b=>b.onclick=()=>window.open('https://drive.google.com/file/d/'+list[+b.dataset.dr][2]+'/view','_blank'));
+ const lv=$('lesson').querySelector('.lv');if(lv)lv.innerHTML='<b>Aulas em vídeo de hoje:</b><br>'+list.map(v=>`<a href="https://drive.google.com/file/d/${v[2]}/view" target="_blank" rel="noopener">${esc(v[1].replace(/_/g,' '))}</a> <small style="color:var(--mut)">(${CUR[v[0]]})</small>`).join('<br>')}
+$('vDir').onclick=async()=>{try{if(dirH&&await dirH.requestPermission({mode:'read'})=='granted'){await listDir();toast(FILES.length+' vídeos encontrados');return}if(!window.showDirectoryPicker)return toast('Seu navegador não abre pastas. Use Abrir arquivo.');dirH=await showDirectoryPicker({mode:'read'});await idbSet(dirH);await listDir();toast(FILES.length+' vídeos encontrados. Pasta lembrada!')}catch(e){}};
+async function loadSavedVideo(){V.removeAttribute('src');V.hidden=true;$('drop').hidden=false;const n=st.vids[st.day];$('vName').textContent=n?'Último vídeo usado neste dia: '+n:'';
+ if(!dirH)dirH=await idbGet();if(dirH){try{if(await dirH.queryPermission({mode:'read'})=='granted'){if(!FILES.length)await walk(dirH,0);$('vDir').textContent='Pasta ✓'}else $('vDir').textContent='Abrir pasta'}catch(e){}}
+ renderVids();showVideo(true)}
 
 /* ---------- áudio ---------- */
 let AC;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'})}catch(e){}}if(AC&&AC.state=='suspended')AC.resume();return AC}
