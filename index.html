@@ -724,7 +724,7 @@ $('spGo').onclick=()=>{audio();loadPiano();$('splash').remove()};
 let instEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('instB').hidden=false;$('instTxt').textContent='Instale para abrir como um programa, com ícone na área de trabalho e funcionando sem internet.'});
 $('instB').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.userChoice;instEv=null;$('instB').hidden=true};
 if(matchMedia('(display-mode: standalone)').matches)$('instTxt').textContent='App instalado ✓';
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http')){navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>g.update()).catch(()=>{});let had=!!navigator.serviceWorker.controller;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!window.__rl){window.__rl=1;location.reload()}})}
 setTimbre(SND.timbre);sndUI();
 /* ---------- treino de hoje (coluna da direita) ---------- */
 function trainUI(){const x=X(),c=st.checks[st.day]||[],pr=[...PR(x),'Desafio: '+x.des];
