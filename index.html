@@ -177,6 +177,20 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .chords .hist{display:none!important}
 .chords .now .nm{font-size:42px}.chords .alt{font-size:13px;line-height:1.6;text-align:center}
 .aula-on .train{display:none!important}
+/* v10: sem quadro de treino; timbres recolhidos; caixa só com acorde e notas */
+.train{display:none!important}
+#tDone{position:absolute;left:1110px;top:664px;width:450px;height:62px;font-size:18px;border-radius:18px;z-index:3}
+.chords{top:206px!important;height:442px!important;grid-template-rows:1fr 1fr!important;align-content:center!important;gap:14px!important;padding:24px!important}
+.chords .prog{display:none!important}
+.chords .now{align-self:end}.chords .now .nm{font-size:84px!important;line-height:1.05;text-align:center;word-break:break-word}
+.chords .now .nm.sm{font-size:40px!important}
+.chords .alt{align-self:start;font-size:22px!important;line-height:1.5!important;text-align:center;color:var(--mut)}
+.chords .alt b{color:var(--ink);font-weight:600}
+#tim button[data-t]{display:none}
+#tim button[data-t].on{display:inline-flex}
+#tim.open button[data-t]{display:inline-flex}
+#tim button[data-t].on::after{content:'▾';margin-left:6px;font-size:11px;opacity:.7}
+#tim.open button[data-t].on::after{content:''}
 /* acordes */
 .chords{position:absolute;left:210px;top:600px;width:1180px;height:132px;display:grid;grid-template-columns:1fr 330px 1fr;align-items:center;gap:24px;padding:0 28px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
 .t-neon .chords,.t-oceano .chords,.t-neon .steps button,.t-oceano .steps button{backdrop-filter:blur(14px)}
@@ -258,7 +272,8 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   </div>
   <div class="side" id="side"></div>
 
-  <div class="train" id="train"><h4>Treino de hoje</h4><div class="tl" id="tl"></div><button class="pri" id="tDone">✓ Concluído</button></div>
+  <div class="train" id="train"><h4>Treino de hoje</h4><div class="tl" id="tl"></div></div>
+  <button class="pri" id="tDone">✓ Concluído</button>
   <div class="chords">
     <div class="prog" id="hist"></div>
     <div class="now" id="now"></div>
@@ -590,7 +605,7 @@ function synOn(m,v){const a=audio();if(!a||!SND.on)return;synOff(m,true);const t
  g.connect(out);voices[m]={g,nodes,rel}}
 function synOff(m,now){const v=voices[m];if(!v||!AC)return;const t=AC.currentTime;v.g.gain.cancelScheduledValues(t);v.g.gain.setValueAtTime(v.g.gain.value,t);v.g.gain.setTargetAtTime(0,t,now?.005:v.rel/3);v.nodes.forEach(o=>{try{o.stop(t+(now?.05:v.rel*2+.05))}catch(e){}});delete voices[m]}
 const TIMBRES=[['piano','Piano'],['epiano','E.Piano'],['organ','Órgão'],['clav','Clav']];
-function setTimbre(t){SND.timbre=t;st.timbre=t;save();Object.keys(voices).forEach(m=>synOff(+m,true));document.querySelectorAll('#tim button').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='piano')loadPiano();sndUI()}
+function setTimbre(t){$('tim').classList.remove('open');SND.timbre=t;st.timbre=t;save();Object.keys(voices).forEach(m=>synOff(+m,true));document.querySelectorAll('#tim button[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t==t));if(t=='piano')loadPiano();sndUI()}
 function sndUI(){const p=$('sndPop');if(!p)return;const ps={off:'',baixando:`Baixando piano gravado… ${PS.n}/${PNOTES.length}`,pronto:'Piano gravado pronto ✓',falhou:'Piano gravado indisponível: usando piano sintetizado'}[PS.state];
  $('psState').textContent=ps;$('lesBox').hidden=SND.timbre!='organ';$('sndOn').textContent=SND.on?'🔊 Som ligado':'🔇 Som desligado';document.querySelectorAll('#lesBox button').forEach(b=>b.classList.toggle('on',b.dataset.l==SND.leslie))}
 
@@ -618,20 +633,36 @@ addEventListener('keydown',e=>{if(e.repeat||/INPUT|TEXTAREA|SELECT/.test(e.targe
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k in ckDown){noteOff(ckDown[k]);delete ckDown[k]}});
 
 /* ---------- reconhecer acordes (estilo Chordie) ---------- */
-const TPL=[['',[4,7]],['m',[3,7]],['7M',[4,7,11]],['7',[4,7,10]],['m7',[3,7,10]],['m7(b5)',[3,6,10]],['°',[3,6]],['°7',[3,6,9]],['+',[4,8]],['sus4',[5,7]],['sus2',[2,7]],['6',[4,7,9]],['m6',[3,7,9]],['add9',[2,4,7]],['m(add9)',[2,3,7]],['7M(9)',[2,4,7,11]],['7(9)',[2,4,7,10]],['m7(9)',[2,3,7,10]],['7sus4',[5,7,10]],['m(7M)',[3,7,11]],['7(13)',[4,9,10]],['7(b9)',[1,4,7,10]],['7(#9)',[3,4,7,10]],['7M(#11)',[4,6,7,11]],['6(9)',[2,4,7,9]],['7(b13)',[4,8,10]],['m7(11)',[3,5,7,10]]];
+/* [sufixo, intervalos obrigatórios, opcionais (podem faltar), peso de raridade] */
+const TPL=[['',[4,7],[],0],['m',[3,7],[],0],['°',[3,6],[],.4],['+',[4,8],[],.4],['sus4',[5,7],[],.1],['sus2',[2,7],[],.2],['(b5)',[4,6],[],1.5],
+['6',[4,9],[7],.3],['m6',[3,9],[7],.3],['6(9)',[2,4,9],[7],.4],['m6(9)',[2,3,9],[7],.5],
+['7M',[4,11],[7],.1],['7',[4,10],[7],0],['m7',[3,10],[7],0],['m(7M)',[3,11],[7],.6],['m7(b5)',[3,6,10],[],.2],['°7',[3,6,9],[],.3],['°(7M)',[3,6,11],[],1.5],
+['7(#5)',[4,8,10],[],.6],['7M(#5)',[4,8,11],[],.8],['7(b5)',[4,6,10],[],.9],['7M(b5)',[4,6,11],[],1.2],['7sus4',[5,10],[7],.2],['7Msus4',[5,11],[7],1.2],['7sus2',[2,10],[7],1.3],
+['add9',[2,4],[7],.2],['m(add9)',[2,3],[7],.3],['add11',[4,5],[7],.6],['m(add11)',[3,5],[7],.6],['add#11',[4,6,7],[],1],['sus4(9)',[2,5],[7],.6],['sus4(b9)',[1,5,7],[],1.6],
+['7(9)',[2,4,10],[7],.1],['7M(9)',[2,4,11],[7],.1],['m7(9)',[2,3,10],[7],.1],['m(7M)(9)',[2,3,11],[7],.8],['7(b9)',[1,4,10],[7],.3],['7(#9)',[3,4,10],[7],.4],['m7(b5)(9)',[2,3,6,10],[],.7],['°7(9)',[2,3,6,9],[],1.2],
+['7sus4(9)',[2,5,10],[7],.3],['7sus4(b9)',[1,5,10],[7],.8],['7sus4(13)',[5,9,10],[7,2],.9],
+['m7(11)',[3,5,10],[7,2],.3],['m7(9,11)',[2,3,5,10],[7],.4],['m7(b5)(11)',[3,5,6,10],[2],.9],['m(add9,11)',[2,3,5],[7],1.2],
+['7M(#11)',[4,6,11],[7,2],.4],['7M(9,#11)',[2,4,6,11],[7],.5],['7(#11)',[4,6,10],[7,2],.6],['7(9,#11)',[2,4,6,10],[7],.6],['7(b9,#11)',[1,4,6,10],[7],1.1],
+['7(13)',[4,9,10],[7,2],.3],['7(9,13)',[2,4,9,10],[7],.4],['7(b9,13)',[1,4,9,10],[7],.7],['7(#9,13)',[3,4,9,10],[7],.9],['7(#11,13)',[4,6,9,10],[7,2],.9],['7(9,#11,13)',[2,4,6,9,10],[7],1],
+['7(b13)',[4,8,10],[2],.7],['7(9,b13)',[2,4,8,10],[],.8],['7(b9,b13)',[1,4,8,10],[7],.7],['7(#9,b13)',[3,4,8,10],[],.7],['7(b9,#9)',[1,3,4,10],[7],1],['7(#5,#9)',[3,4,8,10],[],.8],['7(b5,b9)',[1,4,6,10],[],1.2],
+['7M(13)',[4,9,11],[7,2],.5],['7M(9,13)',[2,4,9,11],[7],.6],['m7(13)',[3,9,10],[7,2],.9],['m7(9,13)',[2,3,9,10],[7],.9],['m7(9,11,13)',[2,3,5,9,10],[7],1.1],['m6(7M)',[3,9,11],[7],1.4]];
 const DG=['1','b2','2','b3','3','4','#4','5','b6','6','b7','7'],STEP=[0,1,1,2,2,3,3,4,5,5,6,6];
 const IV=['uníssono','2ª menor','2ª maior','3ª menor','3ª maior','4ª justa','trítono','5ª justa','6ª menor','6ª maior','7ª menor','7ª maior'];
 const K=()=>pT(X().kb[0]);const spell=pc=>{const k=K(),d=(pc-k.pc+12)%12;return nm(k.l+STEP[d],pc)};const deg=pc=>DG[(pc-K().pc+12)%12];
 const sup=s=>s.replace(/^7M/,'⁷ᴹ').replace(/^°7/,'°⁷').replace(/^7/,'⁷');
+function subsets(a){let r=[[]];for(const x of a)r=r.concat(r.map(y=>[...y,x]));return r}
+const TPX=[];for(const [suf,req,opt,w] of TPL)for(const sub of subsets(opt)){const miss=opt.filter(x=>!sub.includes(x));TPX.push({suf,set:[0,...req,...sub].sort((a,b)=>a-b),pen:w+miss.length*.35+(miss.includes(7)&&req.length<2?9:0)})}
+function cands(s,bass,extra){const out=[];for(const r of s){const rel=new Set(s.map(p=>(p-r+12)%12));for(const t of TPX)if(t.set.length==rel.size&&t.set.every(x=>rel.has(x)))out.push({r,suf:t.suf,b:bass,sc:(r==bass?10:7)-t.pen-extra-(s.length==3&&!t.set.includes(7)&&!t.set.includes(6)&&!t.set.includes(8)&&/7|6/.test(t.suf)?6:0)})}return out}
 function detect(ms){const a=[...ms];if(!a.length)return null;const s=[...new Set(a.map(m=>m%12))],bass=Math.min(...a)%12;
- if(s.length==1)return{nm:spell(s[0]),gr:'Nota · grau '+deg(s[0]),alts:[]};
- if(s.length==2){const o=s.find(p=>p!=bass);return{nm:spell(bass)+' + '+spell(o),gr:'Intervalo de '+IV[(o-bass+12)%12],alts:[],sm:1}}
- const all=[];for(const r of s){const rel=new Set(s.map(p=>(p-r+12)%12));for(const [suf,iv] of TPL){const full=[0,...iv];const vs=[[full,2]];if(iv.length>=3&&iv.includes(7))vs.push([full.filter(x=>x!=7),1]);
-  for(const [v,b] of vs)if(v.length==rel.size&&v.every(x=>rel.has(x)))all.push({sc:(r==bass?10:0)+b-iv.length*.1,r,suf})}}
+ if(s.length==1)return{nm:spell(s[0]),gr:'Nota',alts:[]};
+ if(s.length==2){const o=s.find(p=>p!=bass),iv=(o-bass+12)%12;if(iv==7)return{nm:spell(bass)+'5',gr:'Power chord (1 e 5)',alts:[]};if(iv==4||iv==3)return{nm:spell(bass)+(iv==3?'m':''),gr:'Acorde sem a 5ª',alts:[],sm:0};return{nm:spell(bass)+' + '+spell(o),gr:'Intervalo de '+IV[iv],alts:[],sm:1}}
+ let all=cands(s,bass,0);
+ /* acorde sobre um baixo de fora: D/C, G/F, Bb/C… */
+ if(s.length>=4){const up=s.filter(p=>p!=bass),ub=Math.min(...a.filter(m=>m%12!=bass))%12;cands(up,ub,0).forEach(c=>{if(c.r==ub||up.length<=3)all.push({r:c.r,suf:c.suf,b:bass,sl:1,sc:c.sc-(c.r==ub?4:6)})})}
  if(!all.length)return{nm:s.map(spell).join(' '),gr:'Acorde não reconhecido',alts:[],sm:1};
- all.sort((x,y)=>y.sc-x.sc);const name=c=>spell(c.r)+c.suf+(c.r!=bass?'/'+spell(bass):'');const b=all[0];
+ all.sort((x,y)=>y.sc-x.sc);const name=c=>spell(c.r)+c.suf+(c.r!=c.b?'/'+spell(c.b):'');const b=all[0];
  const alts=[...new Set(all.slice(1).map(name))].filter(n=>n!=name(b)).slice(0,3);
- return{nm:name(b),gr:`Grau <b>${deg(b.r)}${sup(b.suf)}${b.r!=bass?'/'+deg(bass):''}</b> no tom de ${X().kb[0]}`,grTxt:deg(b.r)+sup(b.suf),alts}}
+ return{nm:name(b),gr:`Grau <b>${deg(b.r)}${sup(b.suf)}${b.r!=b.b?'/'+deg(b.b):''}</b> no tom de ${X().kb[0]}`,grTxt:deg(b.r)+sup(b.suf),alts}}
 
 /* ---------- modos ---------- */
 let target=null,tWrong=null,qOk=0,qN=0,seq=[],si=0,sOk=0,sErr=0,laps=0,errKey=null,hist=[],lastChord='',hT=null;
@@ -646,8 +677,8 @@ function pushHistOld(r){clearTimeout(hT);if(!r||!r.grTxt)return;hT=setTimeout(()
 function drawHistOld(){$('hist').innerHTML=hist.length?hist.map(h=>`<span>${esc(h.n)}<small>${h.g}</small></span>`).join(''):'<span style="border-style:dashed">Os acordes tocados aparecem aqui</span>'}
 function update(){const all=new Set([...held,...sus]),r=detect(held.size?held:all),N=$('now'),A=$('alt');let tg=[];
  const hands=()=>{const h=[...all].sort((a,b)=>a-b),L=h.filter(m=>m<60).map(m=>spell(m%12)),R=h.filter(m=>m>=60).map(m=>spell(m%12));return `Mão esquerda: <b>${L.join(' ')||'—'}</b> · Mão direita: <b>${R.join(' ')||'—'}</b>`};
- if(mode=='livre'){if(r){N.innerHTML=`<div class="nm${r.sm?' sm':''}">${esc(r.nm)}</div><div class="gr">${r.gr}</div>`;A.innerHTML=(r.alts.length?`Também lido como: <b>${r.alts.map(esc).join(' · ')}</b><br>`:'')+`Notas: <b>${[...new Set([...all].sort((a,b)=>a-b).map(m=>spell(m%12)))].join(' · ')}</b><br>${hands()}`;progCheck();tg=ghost()}
-  else{tg=ghost();N.innerHTML=`<div class="nm sm" style="color:var(--mut);text-shadow:none">Toque algo</div><div class="gr">Nome e grau no tom de ${X().kb[0]}</div>`;A.innerHTML='Também lido como: —<br>Notas: —<br>Mão esquerda: — · Mão direita: —'}}
+ if(mode=='livre'){if(r){N.innerHTML=`<div class="nm${r.sm?' sm':''}">${esc(r.nm)}</div>`;A.innerHTML=`<b>${[...new Set([...all].sort((a,b)=>a-b).map(m=>spell(m%12)))].join(' · ')}</b>`;tg=[]}
+  else{tg=[];N.innerHTML=`<div class="nm" style="color:var(--mut);text-shadow:none;opacity:.35">—</div>`;A.innerHTML='Toque um acorde'}}
  if(mode=='escala'){const nx=seq[si];tg=[60+nx];N.innerHTML=`<div class="gr">Próxima nota</div><div class="nm">${esc(spell(nx))}</div>`;A.innerHTML=`Escala de <b>${X().kb[0]} ${scaleName().toLowerCase()}</b>, subindo e descendo<br>Certas: <b>${sOk}</b> · Fora da escala: <b class="${sErr?'no':''}">${sErr}</b><br>Voltas completas: <b>${laps}</b>`}
  if(mode=='graus'&&target){const hs=[...new Set([...held].map(m=>m%12))];clearTimeout(tWrong);const match=hs.length==target.pcs.length&&target.pcs.every(p=>hs.includes(p));
   if(match&&!target.ok){target.ok=1;qOk++;qN++;stat('ok',1);stat('n',1);flash();setTimeout(()=>{newTarget();update()},1100)}
@@ -717,7 +748,8 @@ $('bkC').onclick=async()=>{const s=JSON.stringify(st);try{await navigator.clipbo
 $('bkR').onclick=()=>{try{const o=JSON.parse($('bkT').value);if(!o.done)throw 0;st=Object.assign(st,o);save();applyTheme();loadDay(st.day);toast('Restaurado')}catch(e){toast('Código inválido')}};
 
 /* ---------- som: controles ---------- */
-document.querySelectorAll('#tim [data-t]').forEach(b=>b.onclick=()=>{audio();setTimbre(b.dataset.t)});
+document.querySelectorAll('#tim [data-t]').forEach(b=>b.onclick=()=>{const T=$('tim');if(b.dataset.t==SND.timbre){T.classList.toggle('open');return}audio();setTimbre(b.dataset.t)});
+addEventListener('pointerdown',e=>{if(!e.target.closest('#tim'))$('tim').classList.remove('open')});
 $('sndG').onclick=e=>{e.stopPropagation();$('sndPop').classList.toggle('on')};$('sndPop').onclick=e=>e.stopPropagation();addEventListener('click',()=>$('sndPop').classList.remove('on'));
 $('vol').value=SND.vol;$('rev').value=SND.rev;
 $('vol').oninput=e=>{SND.vol=+e.target.value;st.vol=SND.vol;save();mixSet()};$('rev').oninput=e=>{SND.rev=+e.target.value;st.reverb=SND.rev;save();mixSet()};
