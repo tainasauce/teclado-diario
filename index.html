@@ -142,6 +142,23 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .lesson h4.ls{font-size:15px;color:var(--acc);margin:16px 0 6px;letter-spacing:.01em}
 .lvi{display:flex;align-items:center;gap:10px;padding:6px 0}.lvi button{padding:4px 12px}.lvi small{color:var(--mut)}
 .nts{width:100%;min-height:80px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:10px;font:inherit;font-size:15px}
+.aula{position:absolute;left:0;right:0;top:66px;bottom:152px;z-index:8}
+.aula-on .hd,.aula-on .timer,.aula-on .steps,.aula-on .mid,.aula-on .side,.aula-on .chords,.aula-on .modes{display:none!important}
+.aula .av{position:absolute;left:40px;top:6px;width:1040px;height:585px;border-radius:20px;overflow:hidden;background:#000;border:1px solid var(--line);box-shadow:0 30px 60px rgba(0,0,0,.35)}
+.aula .av iframe,.aula .av video{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+.aula .ai{position:absolute;left:40px;top:604px;width:1040px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.aula .ai h2{font-size:24px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.aula .ab{display:flex;gap:8px;flex:none}
+.aula .ac{position:absolute;left:1110px;right:40px;top:6px;bottom:8px;display:flex;flex-direction:column;gap:10px}
+.al{display:flex;flex-wrap:wrap;gap:6px}.al button{padding:6px 10px;font-size:12px}.al button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.t-dourado .al button.on,.t-oceano .al button.on{color:#111}
+.ap{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--mut)}.ap .seg{display:flex;gap:2px}.ap .seg button{padding:4px 12px}.ap .seg button.on{border-color:var(--acc);color:var(--acc)}
+.abar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}.abar i{display:block;height:100%;background:var(--acc);border-radius:3px}
+.aq{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:4px}
+.aq button{display:flex;gap:10px;align-items:flex-start;text-align:left;font-weight:400;font-size:13px;padding:8px 10px;border-radius:10px}
+.aq button b{flex:none;width:22px;color:var(--mut);font-weight:700}.aq button.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.aq button.vi b{color:var(--acc)}
+.aq button span{flex:1;min-width:0}.aq button small{display:block;color:var(--mut);font-size:11px}
+#aulaBtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
 /* acordes */
 .chords{position:absolute;left:210px;top:600px;width:1180px;height:132px;display:grid;grid-template-columns:1fr 330px 1fr;align-items:center;gap:24px;padding:0 28px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
 .t-neon .chords,.t-oceano .chords,.t-neon .steps button,.t-oceano .steps button{backdrop-filter:blur(14px)}
@@ -195,6 +212,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
         <div class="ps" id="psState"></div>
       </div></div>
     <div class="met"><span>♩</span><button id="bm" aria-label="Mais lento">−</button><b id="bpm">70</b><button id="bp" aria-label="Mais rápido">+</button><button id="mt" aria-label="Metrônomo">▶</button><span id="rhy"></span></div>
+    <button id="aulaBtn" title="Só o vídeo da aula no meio">🎬 Modo Aula</button>
     <div class="themes"><button class="cur" id="curC" aria-label="Cores" title="Trocar cores"></button><div class="pop" id="pop"></div></div>
     <button id="mOpen" aria-label="Menu">☰</button>
   </div>
@@ -229,6 +247,17 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   </div>
   <div class="kb" id="kb"></div>
 
+  <div class="aula" id="aula" hidden>
+    <div class="av"><iframe id="avf" allow="autoplay; fullscreen" allowfullscreen title="Aula" hidden></iframe><video id="avv" controls hidden></video></div>
+    <div class="ai"><div style="min-width:0"><div class="eyebrow" id="aiEye"></div><h2 id="aiT"></h2></div>
+      <div class="ab"><button id="aPrev">◀ Anterior</button><button class="pri" id="aNext">Próxima aula ▶</button><button id="aExt" title="Abrir no Drive em outra janela">↗</button></div></div>
+    <div class="ac">
+      <div class="al" id="aLists"></div>
+      <div class="ap"><span>Aulas por dia</span><div class="seg" id="aPer"><button data-p="1">1</button><button data-p="2">2</button></div><span id="aHoje"></span></div>
+      <div class="abar"><i id="aBar"></i></div><div class="mut" id="aProg" style="font-size:12px;margin-top:4px"></div>
+      <div class="aq" id="aQ"></div>
+    </div>
+  </div>
   <div class="menu" id="menu"><div class="panel">
     <div style="display:flex;justify-content:space-between;align-items:center"><h2>Menu</h2><button id="mClose">✕</button></div>
     <h3>Dias da trilha</h3><div class="days" id="days"></div>
@@ -387,7 +416,7 @@ $('curC').onclick=e=>{e.stopPropagation();$('pop').classList.toggle('on')};$('po
 function opp(hex){const m=hex.replace('#','');if(m.length<6)return '#4ad1ff';let [r,g,b]=[0,2,4].map(i=>parseInt(m.substr(i,2),16)/255);const mx=Math.max(r,g,b),mn=Math.min(r,g,b),l=(mx+mn)/2,dd=mx-mn;let h=0,sat=0;
  if(dd){sat=l>.5?dd/(2-mx-mn):dd/(mx+mn);h=mx==r?(g-b)/dd+(g<b?6:0):mx==g?(b-r)/dd+2:(r-g)/dd+4;h/=6}h=(h+.5)%1;sat=Math.max(sat,.55);const L=Math.min(Math.max(l,.5),.62);
  const f=n=>{const k=(n+h*12)%12,a=sat*Math.min(L,1-L);return Math.round(255*(L-a*Math.max(-1,Math.min(k-3,9-k,1)))).toString(16).padStart(2,'0')};return '#'+f(0)+f(8)+f(4)}
-function applyTheme(){$('stage').className='t-'+st.theme;const s=$('stage').style;if(st.accent){s.setProperty('--acc',st.accent);s.setProperty('--acc2',st.accent)}else{s.removeProperty('--acc');s.removeProperty('--acc2')}
+function applyTheme(){$('stage').className='t-'+st.theme+(st.aulaOn?' aula-on':'');const s=$('stage').style;if(st.accent){s.setProperty('--acc',st.accent);s.setProperty('--acc2',st.accent)}else{s.removeProperty('--acc');s.removeProperty('--acc2')}
  s.setProperty('--opp',opp(getComputedStyle($('stage')).getPropertyValue('--acc').trim()));
  document.querySelectorAll('#pop span').forEach(e=>e.classList.toggle('on',e.dataset.t==st.theme));$('acc').value=st.accent||THEMES.find(t=>t[0]==st.theme)[1]}
 document.querySelectorAll('#pop span').forEach(e=>e.onclick=()=>{st.theme=e.dataset.t;st.accent='';save();applyTheme();$('pop').classList.remove('on')});
@@ -616,7 +645,7 @@ function progCheck(){if(mode!='livre'||!PG.toks.length)return;const hs=[...new S
  if(PG.lock!=null){if(!held.size||key!=PG.lock)PG.lock=null;else return}
  const c=PG.toks[PG.i];if(hs.length>=3&&hs.every(p=>c.pcs.includes(p)||p===c.bass)&&c.need.every(p=>hs.includes(p))){PG.lock=key;PG.i++;stat('pg',1);
   if(PG.i>=PG.toks.length){PG.i=0;PG.laps++;flash();toast('Progressão completa! Volta '+PG.laps)}drawHist()}}
-function ghost(){if(mode!='livre'||!PG.toks.length)return[];const c=PG.toks[PG.i];const base=48+c.root;const out=[base];c.pcs.slice(1).forEach(p=>{let m=base;while(m%12!=p||m<=out[out.length-1])m++;out.push(m)});return out}
+function ghost(){if(mode!='livre'||!PG.toks.length||st.aulaOn)return[];const c=PG.toks[PG.i];const base=48+c.root;const out=[base];c.pcs.slice(1).forEach(p=>{let m=base;while(m%12!=p||m<=out[out.length-1])m++;out.push(m)});return out}
 function flash(){const f=$('flash');f.classList.add('on');requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.remove('on')))}
 /* ---------- progresso ---------- */
 const ST=()=>{st.stats=st.stats||{};return st.stats[today()]=st.stats[today()]||{ok:0,n:0,laps:0,pg:0,rh:null}};
@@ -678,7 +707,36 @@ $('instB').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.user
 if(matchMedia('(display-mode: standalone)').matches)$('instTxt').textContent='App instalado ✓';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTimbre(SND.timbre);sndUI();
-applyTheme();loadDay(st.day);midiInit();setInterval(side,15000);
+/* ---------- Modo Aula: só o vídeo, na ordem do curso ---------- */
+const RK={"11BvrexPxA--LgnvvsMA3xFIFOyLSJLrz": 1.11, "1wvQHJsjcEXxDhltUxhoqNzShK6RjP0xY": 1.55, "1ltM-Nr_Uxaq1qqrsvKD0XTOEoymqpn3p": 2.01, "1NuFeZrmqqtPJ0d4jAODWn5OzXQ-qZiNn": 2.04, "18zxLAGUtp7SHi2vLqzWLwbyY_UCPAFvW": 2.05, "1APwJTak72FgoyyDQC4VQYL4wBBK7ChrE": 2.08, "19YVKm4RRjQ9qcgRIphuIYoQNuYetFnu3": 2.1, "1N8OQ3ZhiZ3QRmKfrINbA2YuS36OyWXTZ": 2.11, "1TePmvuttJCk0HSS-n7K5j4VG0PI87KTq": 2.59, "1Zj4p_t-v-C7oOoT3wcnzT-14p0YX8nXK": 2.6, "1FRIPo2b9uQ7DxdGvpTQAn0ObxHILW6Tt": 3.04, "1gbugv3-WZDXqUvWs8NixDgzQ9y4KlbUs": 5.06, "1noakHyoThwMQZaHemh1sDjbnjpJ6jfPs": 5.07, "1gBisff4hKzIxOL4DmDLhtzlCKpGniiLs": 5.08, "1KG-Q2sQNko48Q9Pw8-NLAXCILN35RQ-h": 5.1, "1A37XJwkz5Iry6jtsJZ_G6sabv2q48wca": 5.11, "1DO8ieY6z3jrPq3jdcYfvjiueTc3n7Ew8": 5.12, "1_7_6k9L1wiNMtzCeDQLU5wJCfUXzRQoU": 5.53, "1RnII1gw7unfmKDcl9UN8ryuBQ1I0ka6Y": 6.15, "12E-Dzc8VYhFFecsMsJ7famK_bq5Uyn9R": 6.16, "1B15Lnj3dKmSlh6PAYAU-WibEarfWoLgZ": 7.1, "1y-YOeJzm9VNiqYip3embxYBRZVfB8b62": 7.2, "10d7aiDBlucOF3nFWa2zBmmNozuiFD0nm": 7.3, "1XLdeg5rkdxSvjSWVTp3wjrQvX2WB2FuV": 3.01, "1J4oOQDMerO-fpY4Y2AHSdd0o0S4bSexm": 3.02, "1ge3wjTjfW-XOMm4QkeVNlKDE6zxI4heE": 4.01, "1Forgcwi_u0FV7zpbLb7xcXvkAuspBL_v": 4.08, "19FAZL3lxOp9zsETWeAklYiyQ1kuTUcDs": 4.09, "1S0jXYlu363Nsge1fguFvsytgsji-lr7r": 5.01, "1KyV7DaIkuKAVsSlwe6K5VHWN3N60yAkc": 7.01, "19if9lGUM_os4rV1kgHADkswSj4TRyka6": 8.02, "1xuqm2FOMFC3U0arIBL88F0kYI97qrbkH": 8.03, "1nJ_6fA7KPyw4H1ukLnGrAx2OcuMg6cE2": 37.5, "1myldeg2-jyAWcHWH75mr2ujDdIv1ZWqd": 200, "1g5aOZgiaSNgYcS9Tsp6i1TEnbXwgtYHP": 201, "1dUEeqUsiV4cvTjsb8UNzC5yr9L1qNyrP": 300, "1jWiHwXqUReZgVjXD_aSb9l88454KPw6c": 301, "1gIOF1HZ5u87YhGQr-CLmkKrF-QAPbwQS": 302, "1ZuA39vMqdDDhE3kW4xJ_RLR-cGhD04z_": 303};
+const ALL=(()=>{const m=new Map();VIDS.forEach(d=>d.forEach(v=>{if(!m.has(v[2]))m.set(v[2],v)}));return [...m.values()]})();
+const rank=v=>RK[v[2]]??(+((v[1].match(/\d+/)||[999])[0]));
+const LISTS={assunto:{n:'Por assunto (trilha)',it:ALL}};
+['ws','chh','fs','ns'].forEach(c=>LISTS[c]={n:CUR[c],it:ALL.filter(v=>v[0]==c).sort((a,b)=>rank(a)-rank(b))});
+st.aula=Object.assign({list:'assunto',pos:{},per:1,seen:{},hoje:{d:'',n:0}},st.aula||{});
+const AV=$('avv'),AF=$('avf');let aOn=false;
+const aL=()=>LISTS[st.aula.list],aP=()=>Math.min(st.aula.pos[st.aula.list]||0,aL().it.length-1);
+async function aPlay(){const it=aL().it,i=aP(),v=it[i];if(!v)return;const f=typeof findLocal=='function'?findLocal(v[1]):null;
+ if(f){AF.hidden=true;AF.removeAttribute('src');AV.src=URL.createObjectURL(await f.h.getFile());AV.hidden=false}else{AV.pause();AV.hidden=true;AV.removeAttribute('src');const u='https://drive.google.com/file/d/'+v[2]+'/preview';if(AF.src!=u)AF.src=u;AF.hidden=false}
+ $('aiEye').textContent=`Aula ${i+1} de ${it.length} · ${CUR[v[0]]}${f?' · do seu PC':''}`;$('aiT').textContent=vt(v);$('aiT').title=v[1];aSide()}
+function aSide(){const a=st.aula,it=aL().it,i=aP(),seen=it.filter(v=>a.seen[v[2]]).length;
+ $('aLists').innerHTML=Object.entries(LISTS).map(([k,l])=>`<button data-l="${k}" class="${k==a.list?'on':''}">${esc(l.n)}</button>`).join('');
+ $('aLists').querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{a.list=b.dataset.l;save();aPlay()});
+ document.querySelectorAll('#aPer button').forEach(b=>b.classList.toggle('on',+b.dataset.p==a.per));
+ if(a.hoje.d!=today())a.hoje={d:today(),n:0};$('aHoje').textContent=a.hoje.n>=a.per?'✓ meta de hoje feita':`hoje: ${a.hoje.n} de ${a.per}`;
+ $('aBar').style.width=(seen/it.length*100)+'%';$('aProg').textContent=`${seen} de ${it.length} aulas assistidas nesta lista`;
+ $('aQ').innerHTML=it.map((v,k)=>`<button data-q="${k}" class="${k==i?'now':''} ${a.seen[v[2]]?'vi':''}"><b>${a.seen[v[2]]?'✓':k+1}</b><span>${esc(vt(v))}<small>${CUR[v[0]]}</small></span></button>`).join('');
+ $('aQ').querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{a.pos[a.list]=+b.dataset.q;save();aPlay()});
+ const c=$('aQ').querySelector('.now');if(c)c.scrollIntoView({block:'nearest'})}
+$('aNext').onclick=()=>{const a=st.aula,it=aL().it,i=aP(),v=it[i];if(v&&!a.seen[v[2]]){a.seen[v[2]]=today();if(a.hoje.d!=today())a.hoje={d:today(),n:0};a.hoje.n++;if(a.hoje.n==a.per){flash();toast('Meta de hoje cumprida! Pode continuar se quiser.')}}
+ if(i<it.length-1)a.pos[a.list]=i+1;else toast('Você chegou ao fim desta lista!');save();aPlay()};
+$('aPrev').onclick=()=>{const a=st.aula;a.pos[a.list]=Math.max(0,aP()-1);save();aPlay()};
+$('aExt').onclick=()=>{const v=aL().it[aP()];if(v)window.open('https://drive.google.com/file/d/'+v[2]+'/view','_blank')};
+document.querySelectorAll('#aPer button').forEach(b=>b.onclick=()=>{st.aula.per=+b.dataset.p;save();aSide()});
+function aula(on){aOn=on;st.aulaOn=on;save();$('aula').hidden=!on;$('stage').classList.toggle('aula-on',on);$('aulaBtn').classList.toggle('on',on);$('aulaBtn').textContent=on?'↩ Voltar ao treino':'🎬 Modo Aula';
+ if(on){V.pause();if(!$('dv').hidden){const s0=$('dv').src;$('dv').src=s0}run=false;setMode('livre');aPlay()}else{AV.pause();AF.removeAttribute('src');AF.hidden=true}}
+$('aulaBtn').onclick=()=>aula(!aOn);
+applyTheme();loadDay(st.day);midiInit();setInterval(side,15000);if(st.aulaOn)aula(true);
 }
 </script>
 </body>
