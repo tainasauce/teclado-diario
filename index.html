@@ -159,6 +159,24 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .aq button b{flex:none;width:22px;color:var(--mut);font-weight:700}.aq button.now{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}.aq button.vi b{color:var(--acc)}
 .aq button span{flex:1;min-width:0}.aq button small{display:block;color:var(--mut);font-size:11px}
 #aulaBtn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+/* layout simples: vídeo + treino */
+.steps,.side{display:none!important}
+.hd{width:1040px!important}
+.mid{left:40px!important;top:150px!important;width:1040px!important;height:580px!important}
+.train{position:absolute;left:1110px;top:204px;width:450px;height:292px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+.t-neon .train,.t-oceano .train{backdrop-filter:blur(14px)}
+.train h4{font-size:15px;color:var(--acc)}
+.tl{flex:1;overflow:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.ti{display:flex;gap:10px;align-items:flex-start;font-size:14px;line-height:1.4;padding:8px 10px;border-radius:12px;border:1px solid var(--line);cursor:pointer}
+.ti input{width:18px;height:18px;accent-color:var(--acc);flex:none;margin-top:1px}
+.ti.ok span{color:var(--mut);text-decoration:line-through}
+.train #tDone{padding:12px;font-size:16px;border-radius:14px}
+.chords{left:1110px!important;top:508px!important;width:450px!important;height:222px!important;grid-template-columns:1fr!important;grid-template-rows:auto auto auto;gap:6px!important;padding:12px 18px!important;align-content:center}
+.chords .prog{flex-direction:row!important;align-items:center!important;justify-content:center;flex-wrap:wrap;gap:6px!important}.chords .prog .lb{width:100%;text-align:center}
+.chords .alt{line-height:1.45!important}
+.chords .hist{display:none!important}
+.chords .now .nm{font-size:42px}.chords .alt{font-size:13px;line-height:1.6;text-align:center}
+.aula-on .train{display:none!important}
 /* acordes */
 .chords{position:absolute;left:210px;top:600px;width:1180px;height:132px;display:grid;grid-template-columns:1fr 330px 1fr;align-items:center;gap:24px;padding:0 28px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
 .t-neon .chords,.t-oceano .chords,.t-neon .steps button,.t-oceano .steps button{backdrop-filter:blur(14px)}
@@ -240,6 +258,7 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
   </div>
   <div class="side" id="side"></div>
 
+  <div class="train" id="train"><h4>Treino de hoje</h4><div class="tl" id="tl"></div><button class="pri" id="tDone">✓ Concluído</button></div>
   <div class="chords">
     <div class="prog" id="hist"></div>
     <div class="now" id="now"></div>
@@ -423,15 +442,15 @@ document.querySelectorAll('#pop span').forEach(e=>e.onclick=()=>{st.theme=e.data
 $('acc').oninput=e=>{st.accent=e.target.value;save();applyTheme()};
 
 /* ---------- aula e tempo ---------- */
-const BL=[['Aquecimento','escala'],['Aula em vídeo','livre'],['Prática da aula','livre'],['Revisão','graus'],['Desafio','graus']];
+const BL=[['Treino de hoje','livre']];
 const PR=x=>['Toque junto o exemplo principal da aula',...x.pr];
 const vt=v=>v[3]&&v[1].length<30?v[3]:v[1].replace(/_/g,' ');
-const LENS={30:[3,10,12,2,3],45:[5,15,17,3,5],60:[5,22,23,4,6]};
+const LENS={30:[30],45:[45],60:[60]};
 let bi=0,el=0,run=false,lastT=performance.now(),mode='livre';
 let bo={};const dur=i=>bo[i]??LENS[st.len][i]*60;const mins=i=>{const m=Math.round(dur(i)/60);return m>=60?Math.floor(m/60)+'h'+(m%60?pad(m%60):''):m+' min'};const X=()=>D[st.day];
 function dueRev(){const o=[];Object.entries(st.done).forEach(([d,dt])=>[1,3,7].forEach(n=>{const k=d+'-'+n;if(!st.rev[k]&&addD(dt,n)<=today())o.push({d:+d,n,k})}));return o}
 function headline(){const x=X(),h=$('head');let t='',btn='',sub=null;const pr=PR(x);
- if(bi==0)t=x.aq;
+ if(bi==0){const l=VIDS[st.day]||[];t=x.t;sub=(l.length?'Assista '+(l.length>1?'às '+l.length+' aulas':'à aula')+' e faça o treino ao lado. ':'Faça o treino ao lado. ')+'Teclado na frente: pause e toque junto.'}
  if(bi==1){const l=VIDS[st.day]||[],v=l[curV>=0?curV:0];t=v?'Assista: '+vt(v):x.t;sub=(l.length>1?'São '+l.length+' aulas hoje (botões 1, 2'+(l.length>2?', 3':'')+' no vídeo). ':'')+'Teclado na frente: pause, toque junto e anote o que o professor ensinou.';btn=`<button data-gv="1">▶ Ver vídeo</button>`}
  if(bi==2){const c=st.checks[st.day]||[],k=pr.findIndex((_,i)=>!c[i]);if(k<0)t='Prática completa! Repita o item mais difícil com metrônomo';else{t=pr[k];sub='Exercício '+(k+1)+' de '+pr.length+' · sobre a aula de hoje'+(k==0?'. Pause o vídeo e repita até sair.':'');btn=`<button data-pk="${k}">✓ Feito</button>`}}
  if(bi==3){const r=dueRev();if(r.length){t='Revise o Dia '+(r[0].d+1)+': '+D[r[0].d].des;btn=`<button data-rv="${r[0].k}">✓ Revisado</button>`}else t='Toque o acorde de cada grau que aparecer abaixo, no tom de <b>'+x.kb[0]+'</b>'}
@@ -443,9 +462,9 @@ function headline(){const x=X(),h=$('head');let t='',btn='',sub=null;const pr=PR
  h.querySelectorAll('[data-rv]').forEach(b=>b.onclick=()=>{st.rev[b.dataset.rv]=today();save();headline();toast('Revisão feita!')});
  if($('fin'))$('fin').onclick=finish;
  const L=sp[0].replace(/<[^>]+>/g,'').length;h.querySelector('.ttl').style.fontSize=(L>62?28:L>48?32:40)+'px';
- $('eye').textContent=`Dia ${st.day+1} de 30 · ${WEEKS[x.w]} · ${x.t} · bloco ${bi+1} de 5`}
-function steps(){$('steps').innerHTML=BL.map((b,i)=>`<button data-b="${i}" class="${i==bi?'on':i<bi?'dn':''}">${b[0]}<em>${i<bi?'✓':mins(i)}</em></button>`).join('');$('steps').insertAdjacentHTML('beforeend',`<button id="nx" class="done">✓ Concluído <small>${bi<4?'→ '+BL[bi+1][0]:'→ fechar o dia'}</small></button>`);
- document.querySelectorAll('#steps [data-b]').forEach(b=>b.onclick=()=>setBlock(+b.dataset.b));$('nx').onclick=()=>{if(bi<4)setBlock(bi+1);else finish()}}
+ $('eye').textContent=`Dia ${st.day+1} de 30 · ${WEEKS[x.w]}`}
+function steps(){$('steps').innerHTML=BL.map((b,i)=>`<button data-b="${i}" class="${i==bi?'on':i<bi?'dn':''}">${b[0]}<em>${i<bi?'✓':mins(i)}</em></button>`).join('');$('steps').insertAdjacentHTML('beforeend',`<button id="nx" class="done">✓ Concluído <small>${bi<BL.length-1?'→ '+BL[bi+1][0]:'→ fechar o dia'}</small></button>`);
+ document.querySelectorAll('#steps [data-b]').forEach(b=>b.onclick=()=>setBlock(+b.dataset.b));$('nx').onclick=()=>{if(bi<BL.length-1)setBlock(bi+1);else finish()}}
 function lesson(){const x=X(),c=st.checks[st.day]||[],pr=PR(x);st.notes=st.notes||{};
  $('lesson').innerHTML=`<h3>${x.t}</h3><div class="lv"></div><p>${x.teo}</p><h4 class="ls">2 · Pratique o que viu</h4><ul>${pr.map((p,k)=>`<li><input type="checkbox" id="lp${k}" data-k="${k}" ${c[k]?'checked':''}><label for="lp${k}">${p}</label></li>`).join('')}</ul><div class="des"><b>3 · Desafio:</b> ${x.des}</div><h4 class="ls">Minhas anotações da aula</h4><textarea id="nts" class="nts" placeholder="Ex.: 03:20 o professor mostra a abertura 1-7 na esquerda e 3-5-9 na direita. Treinar em F e Bb."></textarea><p style="margin-top:10px;color:var(--mut)">Aquecimento: ${x.aq}</p>`;
  $('nts').value=st.notes[st.day]||'';$('nts').oninput=e=>{st.notes[st.day]=e.target.value;save()};
@@ -461,8 +480,8 @@ function drawT(){const d=dur(bi);let v,frac;
  $('ring').classList.toggle('paused',!run&&dragV==null);
  $('arc').style.strokeDashoffset=276.5*(1-Math.max(0,Math.min(1,frac)));const a=frac*2*Math.PI;$('knob').setAttribute('cx',50+44*Math.cos(a));$('knob').setAttribute('cy',50+44*Math.sin(a));
  const db=$('dir');db.textContent=st.dir=='down'?'↺':'↻';db.classList.toggle('up',st.dir=='up');db.title=st.dir=='down'?'Regressivo (clique para progressivo)':'Progressivo (clique para regressivo)'}
-function setBlock(i,auto){bi=i;el=0;setMode(BL[i][1]);steps();headline();drawT();if(auto!==false&&typeof showVideo=='function'&&$('lesson')&&typeof V!='undefined'){if(i==1){showVideo(true);if(V.hidden&&$('dv').hidden&&(VIDS[st.day]||[]).length)playIdx(0,false)}else if(i==2||i==4){V.pause();if(!$('dv').hidden){const s0=$('dv').src;$('dv').src=s0}showVideo(false)}}}
-function loadDay(d){st.day=d;save();run=false;bo={};initProg();setBlock(0);side();lesson();days();loadSavedVideo()}
+function setBlock(i,auto){bi=i;el=0;setMode(BL[i][1]);steps();headline();drawT();if(auto!==false&&typeof showVideo=='function'&&$('lesson')&&typeof V!='undefined'){if(i==0){showVideo(true);if(V.hidden&&$('dv').hidden&&(VIDS[st.day]||[]).length)playIdx(0,false)}else if(i==2||i==4){V.pause();if(!$('dv').hidden){const s0=$('dv').src;$('dv').src=s0}showVideo(false)}}}
+function loadDay(d){st.day=d;save();run=false;bo={};initProg();setBlock(0);side();lesson();days();if(typeof trainUI=='function')trainUI();loadSavedVideo()}
 const toggle=()=>{ac();run=!run;lastT=performance.now();drawT()};
 /* cronômetro: clique liga/desliga · segurar zera · girar ajusta (até 5h) */
 {const R=$('ring');let down=null,acc=0,lastA=0,base=0,held=false,lp=null;
@@ -478,7 +497,7 @@ const toggle=()=>{ac();run=!run;lastT=performance.now();drawT()};
 $('dir').onclick=()=>{st.dir=st.dir=='down'?'up':'down';save();drawT();toast(st.dir=='down'?'Contagem regressiva':'Contagem progressiva')};
 setInterval(()=>{const n=performance.now(),dt=(n-lastT)/1000;lastT=n;
  if(n-lastNote<4000){const k=today();st.play[k]=(st.play[k]||0)+dt;if(Math.random()<.02)save()}
- if(!run)return;el+=dt;if(el>=dur(bi)){beep();if(bi<4){setBlock(bi+1);run=true;toast('Próximo bloco: '+BL[bi][0])}else{el=dur(bi);run=false;toast('Aula terminada! Clique em Concluir dia.')}}drawT()},250);
+ if(!run)return;el+=dt;if(el>=dur(bi)){beep();if(bi<BL.length-1){setBlock(bi+1);run=true;toast('Próximo bloco: '+BL[bi][0])}else{el=dur(bi);run=false;toast('Aula terminada! Clique em Concluir dia.')}}drawT()},250);
 
 /* ---------- vídeo ---------- */
 const V=$('vid');let loopA=null,loopB=null,dirH=null;
@@ -707,6 +726,12 @@ $('instB').onclick=async()=>{if(!instEv)return;instEv.prompt();await instEv.user
 if(matchMedia('(display-mode: standalone)').matches)$('instTxt').textContent='App instalado ✓';
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 setTimbre(SND.timbre);sndUI();
+/* ---------- treino de hoje (coluna da direita) ---------- */
+function trainUI(){const x=X(),c=st.checks[st.day]||[],pr=[...PR(x),'Desafio: '+x.des];
+ $('tl').innerHTML=pr.map((p,k)=>`<label class="ti ${c[k]?'ok':''}"><input type="checkbox" data-t="${k}" ${c[k]?'checked':''}><span>${p}</span></label>`).join('');
+ $('tl').querySelectorAll('[data-t]').forEach(i=>i.onchange=()=>{(st.checks[st.day]=st.checks[st.day]||[])[i.dataset.t]=i.checked;save();trainUI()});
+ $('tDone').textContent=st.done[st.day]?'✓ Concluído · próximo dia':'✓ Concluído'}
+$('tDone').onclick=()=>finish();
 /* ---------- Modo Aula: só o vídeo, na ordem do curso ---------- */
 const RK={"11BvrexPxA--LgnvvsMA3xFIFOyLSJLrz": 1.11, "1wvQHJsjcEXxDhltUxhoqNzShK6RjP0xY": 1.55, "1ltM-Nr_Uxaq1qqrsvKD0XTOEoymqpn3p": 2.01, "1NuFeZrmqqtPJ0d4jAODWn5OzXQ-qZiNn": 2.04, "18zxLAGUtp7SHi2vLqzWLwbyY_UCPAFvW": 2.05, "1APwJTak72FgoyyDQC4VQYL4wBBK7ChrE": 2.08, "19YVKm4RRjQ9qcgRIphuIYoQNuYetFnu3": 2.1, "1N8OQ3ZhiZ3QRmKfrINbA2YuS36OyWXTZ": 2.11, "1TePmvuttJCk0HSS-n7K5j4VG0PI87KTq": 2.59, "1Zj4p_t-v-C7oOoT3wcnzT-14p0YX8nXK": 2.6, "1FRIPo2b9uQ7DxdGvpTQAn0ObxHILW6Tt": 3.04, "1gbugv3-WZDXqUvWs8NixDgzQ9y4KlbUs": 5.06, "1noakHyoThwMQZaHemh1sDjbnjpJ6jfPs": 5.07, "1gBisff4hKzIxOL4DmDLhtzlCKpGniiLs": 5.08, "1KG-Q2sQNko48Q9Pw8-NLAXCILN35RQ-h": 5.1, "1A37XJwkz5Iry6jtsJZ_G6sabv2q48wca": 5.11, "1DO8ieY6z3jrPq3jdcYfvjiueTc3n7Ew8": 5.12, "1_7_6k9L1wiNMtzCeDQLU5wJCfUXzRQoU": 5.53, "1RnII1gw7unfmKDcl9UN8ryuBQ1I0ka6Y": 6.15, "12E-Dzc8VYhFFecsMsJ7famK_bq5Uyn9R": 6.16, "1B15Lnj3dKmSlh6PAYAU-WibEarfWoLgZ": 7.1, "1y-YOeJzm9VNiqYip3embxYBRZVfB8b62": 7.2, "10d7aiDBlucOF3nFWa2zBmmNozuiFD0nm": 7.3, "1XLdeg5rkdxSvjSWVTp3wjrQvX2WB2FuV": 3.01, "1J4oOQDMerO-fpY4Y2AHSdd0o0S4bSexm": 3.02, "1ge3wjTjfW-XOMm4QkeVNlKDE6zxI4heE": 4.01, "1Forgcwi_u0FV7zpbLb7xcXvkAuspBL_v": 4.08, "19FAZL3lxOp9zsETWeAklYiyQ1kuTUcDs": 4.09, "1S0jXYlu363Nsge1fguFvsytgsji-lr7r": 5.01, "1KyV7DaIkuKAVsSlwe6K5VHWN3N60yAkc": 7.01, "19if9lGUM_os4rV1kgHADkswSj4TRyka6": 8.02, "1xuqm2FOMFC3U0arIBL88F0kYI97qrbkH": 8.03, "1nJ_6fA7KPyw4H1ukLnGrAx2OcuMg6cE2": 37.5, "1myldeg2-jyAWcHWH75mr2ujDdIv1ZWqd": 200, "1g5aOZgiaSNgYcS9Tsp6i1TEnbXwgtYHP": 201, "1dUEeqUsiV4cvTjsb8UNzC5yr9L1qNyrP": 300, "1jWiHwXqUReZgVjXD_aSb9l88454KPw6c": 301, "1gIOF1HZ5u87YhGQr-CLmkKrF-QAPbwQS": 302, "1ZuA39vMqdDDhE3kW4xJ_RLR-cGhD04z_": 303};
 const ALL=(()=>{const m=new Map();VIDS.forEach(d=>d.forEach(v=>{if(!m.has(v[2]))m.set(v[2],v)}));return [...m.values()]})();
